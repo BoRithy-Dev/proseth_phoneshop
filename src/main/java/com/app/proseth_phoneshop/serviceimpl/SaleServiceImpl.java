@@ -36,18 +36,22 @@ public class SaleServiceImpl implements SaleService {
 //        this.productRepository = productRepository;
 //    }
 
-    @Transactional
+
     @Override
     public void sale(SaleDTO saleDTO) {
         saveSale(saleDTO);
     }
+
+
     private void saveSale(SaleDTO saleDTO) {
         // 1. Validation ការពារ Null Pointer Exception
         if (saleDTO.getProducts() == null || saleDTO.getProducts().isEmpty()) {
             throw new ApiExceptions(HttpStatus.BAD_REQUEST, "Products list cannot be empty");
         }
         Sale sale = new Sale();
-        sale.setSoleDate(saleDTO.getSaleDate());
+        //when sale status set true
+        sale.setActive(true);
+        sale.setSoleDate(saleDTO.getSoldDate());
         Sale saveSale = saleRepository.save(sale);
 
         List<Long> productIds = saleDTO.getProducts().stream()
@@ -79,6 +83,38 @@ public class SaleServiceImpl implements SaleService {
                 }).toList();
         saleDetailRepository.saveAll(saleDetails);
 
+    }
+
+//13-11
+@Transactional
+    @Override
+    public void cancelSale(Long saleId) {
+        //Update sale status
+        Sale sale = getById(saleId);
+        if(sale.getActive() != null && !sale.getActive()){
+            throw new ApiExceptions(HttpStatus.BAD_REQUEST,"This sale has been already Cancel!");
+        }
+        sale.setActive(false);
+        saleRepository.save(sale);
+
+        //Update stock
+        List<SaleDetail> saleDetails = saleDetailRepository.findBySaleId(saleId);
+        List<Long> productIds = saleDetails.stream()
+                .map(sd -> sd.getProduct().getId())
+                .toList();
+        List<Product> products = productRepository.findAllById(productIds);
+        Map<Long, Product> productMap = products.stream().collect(Collectors.toMap(Product::getId, Function.identity()));
+        saleDetails.forEach(sd-> {
+            Product product = productMap.get(sd.getProduct().getId());
+            product.setStock(product.getStock() + sd.getUnit());
+        });
+        //ករណីប្រើ @Transactional – អ្នកអាចលុប saveAll() ចេញទាំងស្រុង ព្រោះ Hibernate dirty checking នឹងធ្វើបច្ចុប្បន្នភាពដោយស្វ័យប្រវត្តិ
+//    productRepository.saveAll(products);
+}
+    @Override
+    public Sale getById(Long saleId) {
+        return saleRepository.findById(saleId)
+                .orElseThrow(()-> new ResourceNotFoundExceptions("Sale",saleId));
     }
 }
 

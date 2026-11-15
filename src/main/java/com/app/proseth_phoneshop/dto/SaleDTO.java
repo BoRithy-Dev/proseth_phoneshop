@@ -14,5 +14,5 @@ public class SaleDTO {
     @NotEmpty
     private List<ProductSoldDTO> products;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime saleDate;
+    private LocalDateTime soldDate;
 }

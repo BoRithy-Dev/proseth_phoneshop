@@ -23,6 +23,12 @@ public class SaleController {
        saleService.sale(saleDTO);
        return ResponseEntity.ok().build();
    }
+   @PutMapping("/{saleId}/cancel")
+    public ResponseEntity<?> cancel(@PathVariable Long saleId){
+       saleService.cancelSale(saleId);
+       return ResponseEntity.ok().build();
+   }
+
 
 }
 

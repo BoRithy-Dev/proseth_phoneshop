@@ -2,6 +2,7 @@ package com.app.proseth_phoneshop.entity;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
+import lombok.Builder;
 import lombok.Data;
 import org.springframework.core.SpringVersion;
 
@@ -20,8 +21,14 @@ public class Sale {
     @Column(name="sold_date")
     @JsonFormat(pattern = "yyyy-MM-dd HH:ss:mm")
     private LocalDateTime soleDate;
-    private Boolean active;
-//    @Column(name="invoice_no")
+    private Boolean active = true;
+    public Boolean getActive() {
+        return active != null ? active:true;
+    }
+    public void setActive(Boolean active) {
+        this.active = active;
+    }
+    //    @Column(name="invoice_no")
 //    private String invoiceNo;
 //    @ManyToOne(fetch = FetchType.LAZY)
 //    @JoinColumn(name="customer_id", nullable = false)

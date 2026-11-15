@@ -15,4 +15,6 @@ public interface SaleService {
 //    List<ProductDTO> getAllProduct();
 //    void setSellPrice(Long id, BigDecimal price);
     void sale (SaleDTO saleDTO);
+    Sale getById(Long saleId);
+    void cancelSale(Long saleId);
 }
