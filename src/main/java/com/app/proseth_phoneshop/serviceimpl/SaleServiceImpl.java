@@ -12,11 +12,13 @@ import com.app.proseth_phoneshop.repository.*;
 import com.app.proseth_phoneshop.service.ProductService;
 import com.app.proseth_phoneshop.service.SaleService;
 import lombok.AllArgsConstructor;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -42,35 +44,44 @@ public class SaleServiceImpl implements SaleService {
         saveSale(saleDTO);
     }
 
-
     private void saveSale(SaleDTO saleDTO) {
+
         // 1. Validation ការពារ Null Pointer Exception
         if (saleDTO.getProducts() == null || saleDTO.getProducts().isEmpty()) {
             throw new ApiExceptions(HttpStatus.BAD_REQUEST, "Products list cannot be empty");
         }
-        Sale sale = new Sale();
-        //when sale status set true
-        sale.setActive(true);
-        sale.setSoleDate(saleDTO.getSoldDate());
-        Sale saveSale = saleRepository.save(sale);
-
+        //get all product id
         List<Long> productIds = saleDTO.getProducts().stream()
                 .map(ProductSoldDTO::getProductId)
                 .toList();
 
         Map<Long, Product> productMap = productRepository.findAllById(productIds).stream()
                 .collect(Collectors.toMap(Product::getId, Function.identity()));
-
+        for(ProductSoldDTO ps : saleDTO.getProducts()){
+            Product product = productMap.get(ps.getProductId());
+            if (product == null){
+                throw new ApiExceptions(HttpStatus.BAD_REQUEST,"Product ID [%s] not found".formatted(ps.getProductId()));
+            }
+            if(ps.getNumberOfUnit()==null || ps.getNumberOfUnit()<=0){
+                throw new ApiExceptions(HttpStatus.BAD_REQUEST, "Number of unit must be greater than 0".formatted(product.getName()));
+            }
+            if (product.getStock() < ps.getNumberOfUnit() || product.getStock() == 0) {
+                throw new ApiExceptions(HttpStatus.BAD_REQUEST, "Product [%s] out of stock".formatted(product.getName()));
+            }
+        }
+        Sale sale = new Sale();
+        //when sale status set true
+        sale.setActive(true);
+        sale.setSoleDate(saleDTO.getSoldDate()!=null ? saleDTO.getSoldDate(): LocalDateTime.now());
+        Sale saveSale = saleRepository.save(sale);
         //4. Save SaleDetails (Detail ) and Cut Stock
+        /*
+         problem when sale multiple cut stock but Report not increase 24-11-2026
+         */
         List<SaleDetail> saleDetails =saleDTO.getProducts().stream()
                 .map(ps ->{
                     Product product = productMap.get(ps.getProductId());
-                    if (product == null){
-                        throw new ApiExceptions(HttpStatus.BAD_REQUEST,"Product ID [%s] not found".formatted(ps.getProductId()));
-                    }
-                    if (product.getStock() < ps.getNumberOfUnit()) {
-                        throw new ApiExceptions(HttpStatus.BAD_REQUEST, "Product [%s] out of stock".formatted(product.getName()));
-                    }
+
                     BigDecimal amount = product.getSellingPrice().multiply(BigDecimal.valueOf(ps.getNumberOfUnit()));
                     product.setStock(product.getStock() - ps.getNumberOfUnit());
                     productRepository.save(product);

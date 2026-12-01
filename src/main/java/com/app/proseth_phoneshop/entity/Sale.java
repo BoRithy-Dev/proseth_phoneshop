@@ -26,6 +26,7 @@ public class Sale {
         return active != null ? active:true;
     }
     public void setActive(Boolean active) {
+
         this.active = active;
     }
     //    @Column(name="invoice_no")
