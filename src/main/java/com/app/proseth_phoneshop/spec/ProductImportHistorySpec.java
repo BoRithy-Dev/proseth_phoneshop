@@ -23,12 +23,11 @@ public class ProductImportHistorySpec implements Specification<ProductImportHist
          List<Predicate> predicates  = new ArrayList<>();
 //        Join<ProductImportHistory, Product> sale = p.join("sale");
         if(Objects.nonNull(importHistoryFilter.getStatDate())){
-            cb.greaterThanOrEqualTo(importHistoryRoot.get("dateImport"),importHistoryFilter.getStatDate());
+             predicates.add(cb.greaterThanOrEqualTo(importHistoryRoot.get("dateImport"), importHistoryFilter.getStatDate()));
         }
         if(Objects.nonNull(importHistoryFilter.getEndDate())){
-            cb.greaterThanOrEqualTo(importHistoryRoot.get("dateImport"),importHistoryFilter.getEndDate());
+             predicates.add(cb.lessThanOrEqualTo(importHistoryRoot.get("dateImport"), importHistoryFilter.getEndDate()));
         }
-        Predicate predicate = cb.and(predicates.toArray(Predicate[]::new));
-        return predicate;
+        return cb.and(predicates.toArray(Predicate[]::new));
     }
 }

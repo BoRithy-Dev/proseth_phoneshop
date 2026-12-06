@@ -17,6 +17,9 @@ import com.app.proseth_phoneshop.service.ProductService;
 import com.app.proseth_phoneshop.service.ProductServiceImportHistory;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.http.HttpStatus;
@@ -27,8 +30,10 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
-
+@Builder
 @AllArgsConstructor
+@Data
+
 @Service
 public class ProductServiceImpl implements ProductService {
     private final ProductRepository productRepository;

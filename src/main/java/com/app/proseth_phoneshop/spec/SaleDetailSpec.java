@@ -18,14 +18,15 @@ public class SaleDetailSpec implements Specification<SaleDetail> {
     @Override
     public @Nullable Predicate toPredicate(Root<SaleDetail> saleDetail, CriteriaQuery<?> query, CriteriaBuilder cb) {
          List<Predicate> predicates  = new ArrayList<>();
-        Join<SaleDetail, Sale> sale = saleDetail.join("sale");
-        if(Objects.nonNull(saleDetailFilter.getStatDate())){
-            cb.greaterThanOrEqualTo(sale.get("soleDate"),saleDetailFilter.getStatDate());
-        }
-        if(Objects.nonNull(saleDetailFilter.getEndDate())){
-            cb.greaterThanOrEqualTo(sale.get("soleDate"),saleDetailFilter.getEndDate());
-        }
-        Predicate predicate = cb.and(predicates.toArray(Predicate[]::new));
-        return predicate;
+         if(Objects.nonNull(saleDetailFilter)){
+             Join<SaleDetail, Sale> sale = saleDetail.join("sale");
+             if(Objects.nonNull(saleDetailFilter.getStatDate())){
+                predicates.add(cb.greaterThanOrEqualTo(sale.get("soleDate"),saleDetailFilter.getStatDate()));
+             }
+             if(Objects.nonNull(saleDetailFilter.getEndDate())){
+                 predicates.add(cb.lessThanOrEqualTo(sale.get("soleDate"),saleDetailFilter.getEndDate()));
+             }
+         }
+        return cb.and(predicates.toArray(new Predicate[0]));
     }
 }

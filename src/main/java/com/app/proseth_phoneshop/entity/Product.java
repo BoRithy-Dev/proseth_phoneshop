@@ -2,14 +2,20 @@ package com.app.proseth_phoneshop.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.DecimalMin;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.hibernate.engine.profile.Fetch;
 
 import java.math.BigDecimal;
 
-
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 @Entity
 @Table(name = "products",
+
 uniqueConstraints = {@UniqueConstraint(columnNames = {"model_id","color_id","storage"})})
 @Data
 public class Product {
